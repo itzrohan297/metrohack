@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { parseTransitCSV, downloadSampleCsvTemplate, downloadBenchmarkCsvTemplate, BENCHMARK_CSV_CONTENT } from '../utils/csvParser';
 import { IconUpload, IconDownload, IconX, IconCheckCircle, IconAlertTriangle } from './Icons';
 
@@ -7,17 +7,33 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
   const [parsedResult, setParsedResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [fileName, setFileName] = useState('');
+  const [isParsing, setIsParsing] = useState(false);
+  const [showErrorsList, setShowErrorsList] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   const handleLoadOfficialBenchmarks = () => {
     setFileName('ahmedabad_published_benchmarks.csv (Official GMRC / Janmarg / AMTS)');
     setErrorMsg('');
-    const result = parseTransitCSV(BENCHMARK_CSV_CONTENT);
-    if (result.success) {
-      setParsedResult(result);
-    }
+    setIsParsing(true);
+    setTimeout(() => {
+      const result = parseTransitCSV(BENCHMARK_CSV_CONTENT);
+      setIsParsing(false);
+      if (result.success) {
+        setParsedResult(result);
+      }
+    }, 150);
   };
 
   const handleFileProcess = (file) => {
@@ -30,9 +46,11 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
 
     setFileName(file.name);
     setErrorMsg('');
+    setIsParsing(true);
 
     const reader = new FileReader();
     reader.onload = (e) => {
+      setIsParsing(false);
       const text = e.target.result;
       const result = parseTransitCSV(text);
       if (result.success) {
@@ -44,6 +62,7 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
       }
     };
     reader.onerror = () => {
+      setIsParsing(false);
       setErrorMsg('Error reading file. Please try again.');
     };
     reader.readAsText(file);
@@ -135,12 +154,21 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
 
           {/* Drag & Drop Target */}
           <div
-            className={`dropzone ${dragActive ? 'active' : ''}`}
+            className={`dropzone ${dragActive ? 'active' : ''} ${isParsing ? 'opacity-70 pointer-events-none' : ''}`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
+            tabIndex={0}
+            role="button"
+            aria-label="Drag and drop or press Enter to upload transit operations CSV"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
           >
             <input
               ref={fileInputRef}
@@ -151,9 +179,11 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
             />
             <IconUpload className="w-8 h-8 text-slate-400 mb-2" />
             <p className="font-semibold text-sm text-slate-700">
-              Drag and drop your CSV here, or <span className="text-indigo underline cursor-pointer">browse file</span>
+              {isParsing ? 'Parsing and validating CSV in memory...' : (
+                <>Drag and drop your CSV here, or <span className="text-indigo underline cursor-pointer">browse file</span></>
+              )}
             </p>
-            <p className="text-xs text-slate-500 mt-1">Works 100% offline in browser memory.</p>
+            <p className="text-xs text-slate-500 mt-1">Works 100% offline in browser memory. Max 5MB.</p>
           </div>
 
           {/* Error Message */}
@@ -174,9 +204,35 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
                 <IconCheckCircle className="w-4 h-4 text-emerald" />
                 <span className="font-bold text-xs">File Validated Successfully: {fileName}</span>
               </div>
+
+              {/* Partial Import Explanation if rows were skipped */}
+              {parsedResult.summary.errorsCount > 0 && (
+                <div className="mb-3 p-2.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                  <div className="flex-row items-center justify-between">
+                    <span className="font-semibold">
+                      ⚠️ Notice: {parsedResult.summary.rowCount} rows accepted, {parsedResult.summary.errorsCount} rows skipped due to invalid data format.
+                    </span>
+                    <button
+                      type="button"
+                      className="text-amber-800 underline font-semibold cursor-pointer"
+                      onClick={() => setShowErrorsList(!showErrorsList)}
+                    >
+                      {showErrorsList ? 'Hide Skipped Rows' : `Inspect ${parsedResult.summary.errorsCount} Skipped Rows`}
+                    </button>
+                  </div>
+                  {showErrorsList && (
+                    <ul className="list-disc pl-4 mt-2 space-y-0.5 text-amber-800 font-mono text-[11px] max-h-28 overflow-y-auto">
+                      {parsedResult.summary.errors.map((err, idx) => (
+                        <li key={idx}>{err}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+
               <div className="summary-pills-row">
                 <div className="summary-pill">
-                  <span className="label">Rows:</span> <strong>{parsedResult.summary.rowCount}</strong>
+                  <span className="label">Accepted Rows:</span> <strong>{parsedResult.summary.rowCount}</strong>
                 </div>
                 <div className="summary-pill">
                   <span className="label">Total Ridership:</span> <strong>{parsedResult.summary.totalRidership.toLocaleString()}</strong>

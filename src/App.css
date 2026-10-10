@@ -1411,7 +1411,11 @@
   .header-container,
   .app-footer,
   .modal-overlay,
-  .custom-data-alert {
+  .custom-data-alert,
+  .dashboard-view,
+  .exceptions-view,
+  .stations-view,
+  .pilot-view {
     display: none !important;
   }
 
@@ -1621,5 +1625,53 @@
   padding: 6px 8px;
   border: 1px solid #cbd5e1;
   vertical-align: top;
+}
+
+/* =========================================================================
+   RESPONSIVE DESIGN BREAKPOINTS (TABLET & MOBILE)
+   ========================================================================= */
+@media (max-width: 1024px) {
+  .kpi-cards-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .header-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 768px) {
+  .kpi-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .button-group {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .nav-tabs {
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+  .sheet-header-top {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-meta-box {
+    width: 100%;
+  }
+  .printable-brief-sheet {
+    padding: 12px;
+  }
 }
 

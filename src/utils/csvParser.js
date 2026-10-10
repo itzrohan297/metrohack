@@ -7,15 +7,20 @@ export function parseCSVLine(line) {
   for (let i = 0; i < line.length; i++) {
     const char = line[i];
     if (char === '"') {
-      inQuotes = !inQuotes;
+      if (inQuotes && i + 1 < line.length && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
     } else if (char === ',' && !inQuotes) {
-      result.push(current.trim().replace(/^"|"$/g, ''));
+      result.push(current.trim());
       current = '';
     } else {
       current += char;
     }
   }
-  result.push(current.trim().replace(/^"|"$/g, ''));
+  result.push(current.trim());
   return result;
 }
 
@@ -24,7 +29,16 @@ export function parseTransitCSV(csvText) {
     return { success: false, error: 'Uploaded file is empty.' };
   }
 
-  const lines = csvText.trim().split(/\r?\n/).filter(line => line.trim().length > 0);
+  // Strip Byte Order Mark (BOM) if present
+  let cleanText = csvText.charCodeAt(0) === 0xFEFF ? csvText.slice(1) : csvText;
+  cleanText = cleanText.trim();
+
+  // Safeguard against unusually large files (> 5MB)
+  if (cleanText.length > 5 * 1024 * 1024) {
+    return { success: false, error: 'File exceeds 5MB limit. Please upload a daily operations CSV under 5MB.' };
+  }
+
+  const lines = cleanText.split(/\r?\n/).filter(line => line.trim().length > 0);
   if (lines.length < 2) {
     return { success: false, error: 'CSV must contain at least a header row and one data row.' };
   }
@@ -126,7 +140,9 @@ export function parseTransitCSV(csvText) {
       brtsRidership: brtsCount,
       amtsRidership: amtsCount,
       rowCount: rows.length,
+      acceptedCount: rows.length,
       errorsCount: errors.length,
+      rejectedCount: errors.length,
       errors,
     },
   };

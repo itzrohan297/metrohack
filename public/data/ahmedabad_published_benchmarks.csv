@@ -1,0 +1,6 @@
+date,mode,station_or_corridor,ridership,on_time_pct,incident_type,severity,notes
+2026-05-15,Metro,North-South Line (APMC-Motera),78500,99.1,None,LOW,GMRC official daily aggregate split
+2026-05-15,Metro,East-West Line (Thaltej-Vastral),74500,98.9,None,LOW,GMRC official daily aggregate split
+2026-05-15,BRTS,RTO - Maninagar Corridor,82500,94.2,None,LOW,AJL Janmarg published daily average
+2026-05-15,BRTS,Iskcon - Naroda Corridor,82500,93.8,None,LOW,AJL Janmarg published daily average
+2026-05-15,AMTS,City Core & Feeder Network,400000,89.5,None,LOW,AMTS published daily ridership benchmark

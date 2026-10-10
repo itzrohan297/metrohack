@@ -12,7 +12,10 @@ export default function Header({
   onViewChange,
 }) {
   const handlePrint = () => {
-    window.print();
+    onViewChange('brief');
+    setTimeout(() => {
+      window.print();
+    }, 120);
   };
 
   return (
