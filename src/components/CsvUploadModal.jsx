@@ -13,7 +13,7 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
 
   const handleFileProcess = (file) => {
     if (!file) return;
-    if (!file.name.endsWith('.csv')) {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
       setErrorMsg('Please select a valid .csv file.');
       setParsedResult(null);
       return;

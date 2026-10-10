@@ -1,5 +1,24 @@
 // CSV Parsing and Validation Utility for Transit Operations Data
 
+export function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char === '"') {
+      inQuotes = !inQuotes;
+    } else if (char === ',' && !inQuotes) {
+      result.push(current.trim().replace(/^"|"$/g, ''));
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  result.push(current.trim().replace(/^"|"$/g, ''));
+  return result;
+}
+
 export function parseTransitCSV(csvText) {
   if (!csvText || typeof csvText !== 'string' || !csvText.trim()) {
     return { success: false, error: 'Uploaded file is empty.' };
@@ -10,7 +29,7 @@ export function parseTransitCSV(csvText) {
     return { success: false, error: 'CSV must contain at least a header row and one data row.' };
   }
 
-  const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+  const header = parseCSVLine(lines[0]).map(h => h.toLowerCase());
   const requiredCols = ['mode', 'station_or_corridor', 'ridership'];
   
   for (const req of requiredCols) {
@@ -40,9 +59,7 @@ export function parseTransitCSV(csvText) {
 
   for (let i = 1; i < lines.length; i++) {
     const rawLine = lines[i];
-    // Simple CSV tokenization allowing quoted strings
-    const cells = rawLine.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || rawLine.split(',');
-    const cleanCells = cells.map(c => c.trim().replace(/^"|"$/g, ''));
+    const cleanCells = parseCSVLine(rawLine);
 
     if (cleanCells.length < requiredCols.length) {
       errors.push(`Row ${i + 1}: Insufficient columns.`);

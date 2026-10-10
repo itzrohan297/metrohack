@@ -4,18 +4,23 @@ import { IconMetro, IconBus, IconActivity, IconAlertTriangle } from './Icons';
 export default function KpiCards({ metrics, onJumpToExceptions }) {
   if (!metrics) return null;
 
-  const totalDelta = metrics.totalRidership - metrics.totalLastWeek;
-  const totalDeltaPct = ((totalDelta / metrics.totalLastWeek) * 100).toFixed(1);
+  const totalLW = metrics.totalLastWeek || metrics.totalRidership || 1;
+  const totalDelta = metrics.totalRidership - totalLW;
+  const totalDeltaPct = ((totalDelta / totalLW) * 100).toFixed(1);
   const isTotalUp = totalDelta >= 0;
+  const totalTgt = metrics.totalTarget || metrics.totalRidership || 1;
 
-  const metroDelta = metrics.metroRidership - metrics.metroTarget;
-  const metroDeltaPct = ((metroDelta / metrics.metroTarget) * 100).toFixed(1);
+  const metroTgt = metrics.metroTarget || metrics.metroRidership || 1;
+  const metroDelta = metrics.metroRidership - metroTgt;
+  const metroDeltaPct = ((metroDelta / metroTgt) * 100).toFixed(1);
 
-  const brtsDelta = metrics.brtsRidership - metrics.brtsTarget;
-  const brtsDeltaPct = ((brtsDelta / metrics.brtsTarget) * 100).toFixed(1);
+  const brtsTgt = metrics.brtsTarget || metrics.brtsRidership || 1;
+  const brtsDelta = metrics.brtsRidership - brtsTgt;
+  const brtsDeltaPct = ((brtsDelta / brtsTgt) * 100).toFixed(1);
 
-  const amtsDelta = metrics.amtsRidership - metrics.amtsTarget;
-  const amtsDeltaPct = ((amtsDelta / metrics.amtsTarget) * 100).toFixed(1);
+  const amtsTgt = metrics.amtsTarget || metrics.amtsRidership || 1;
+  const amtsDelta = metrics.amtsRidership - amtsTgt;
+  const amtsDeltaPct = ((amtsDelta / amtsTgt) * 100).toFixed(1);
 
   return (
     <div className="kpi-grid">
@@ -34,13 +39,13 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
           </span>
         </div>
         <div className="kpi-footer">
-          <span>Target: {metrics.totalTarget.toLocaleString()}</span>
-          <span>{((metrics.totalRidership / metrics.totalTarget) * 100).toFixed(1)}% achieved</span>
+          <span>Target: {totalTgt.toLocaleString()}</span>
+          <span>{((metrics.totalRidership / totalTgt) * 100).toFixed(1)}% achieved</span>
         </div>
         <div className="progress-bar-bg">
           <div
             className="progress-bar-fill fill-indigo"
-            style={{ width: `${Math.min(100, (metrics.totalRidership / metrics.totalTarget) * 100)}%` }}
+            style={{ width: `${Math.min(100, (metrics.totalRidership / totalTgt) * 100)}%` }}
           />
         </div>
       </div>
@@ -63,7 +68,7 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
           </span>
         </div>
         <div className="kpi-footer">
-          <span>Target: {metrics.metroTarget.toLocaleString()}</span>
+          <span>Target: {metroTgt.toLocaleString()}</span>
           <span className={metroDelta >= 0 ? 'text-green' : 'text-red'}>
             {metroDelta >= 0 ? `+${metroDeltaPct}%` : `${metroDeltaPct}%`}
           </span>
@@ -71,7 +76,7 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
         <div className="progress-bar-bg">
           <div
             className="progress-bar-fill fill-blue"
-            style={{ width: `${Math.min(100, (metrics.metroRidership / metrics.metroTarget) * 100)}%` }}
+            style={{ width: `${Math.min(100, (metrics.metroRidership / metroTgt) * 100)}%` }}
           />
         </div>
       </div>
@@ -94,7 +99,7 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
           </span>
         </div>
         <div className="kpi-footer">
-          <span>Target: {metrics.brtsTarget.toLocaleString()}</span>
+          <span>Target: {brtsTgt.toLocaleString()}</span>
           <span className={brtsDelta >= 0 ? 'text-green' : 'text-amber'}>
             {brtsDelta >= 0 ? `+${brtsDeltaPct}%` : `${brtsDeltaPct}%`}
           </span>
@@ -102,7 +107,7 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
         <div className="progress-bar-bg">
           <div
             className="progress-bar-fill fill-emerald"
-            style={{ width: `${Math.min(100, (metrics.brtsRidership / metrics.brtsTarget) * 100)}%` }}
+            style={{ width: `${Math.min(100, (metrics.brtsRidership / brtsTgt) * 100)}%` }}
           />
         </div>
       </div>
@@ -125,7 +130,7 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
           </span>
         </div>
         <div className="kpi-footer">
-          <span>Target: {metrics.amtsTarget.toLocaleString()}</span>
+          <span>Target: {amtsTgt.toLocaleString()}</span>
           <span className={amtsDelta >= 0 ? 'text-green' : 'text-amber'}>
             {amtsDelta >= 0 ? `+${amtsDeltaPct}%` : `${amtsDeltaPct}%`}
           </span>
@@ -133,7 +138,7 @@ export default function KpiCards({ metrics, onJumpToExceptions }) {
         <div className="progress-bar-bg">
           <div
             className="progress-bar-fill fill-amber"
-            style={{ width: `${Math.min(100, (metrics.amtsRidership / metrics.amtsTarget) * 100)}%` }}
+            style={{ width: `${Math.min(100, (metrics.amtsRidership / amtsTgt) * 100)}%` }}
           />
         </div>
       </div>
