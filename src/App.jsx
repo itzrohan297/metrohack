@@ -20,66 +20,73 @@ export default function App() {
   // Active dataset resolution (uploaded CSV overrides default if present)
   const defaultDataset = DATASETS_BY_DATE[selectedDate] || DATASETS_BY_DATE['2026-10-10'];
 
-  const activeDataset = customData
-    ? {
-        ...defaultDataset,
-        metrics: {
-          ...defaultDataset.metrics,
-          totalRidership: customData.summary.totalRidership,
+  const getActiveDataset = () => {
+    if (!customData) return defaultDataset;
+
+    const customExceptions = [
+      ...customData.rows
+        .filter((r) => r.incidentType && r.incidentType !== 'None')
+        .map((r, idx) => ({
+          id: `CSV-EX-${idx + 1}`,
+          severity: r.severity || 'MODERATE',
+          mode: r.mode,
+          location: r.station,
+          title: r.incidentType,
+          evidence: r.notes || `Telemetry flag reported at ${r.station} on ${r.date}`,
+          rootCause: `Corridor event captured in uploaded dataset for ${r.station}`,
+          operationalAction: `Coordinate immediate corridor inspection and frequency adjustments for ${r.mode}`,
+          status: 'Uploaded',
+          timeDetected: '08:30 AM',
+        })),
+      ...evaluateTransitExceptions(
+        {
           metroRidership: customData.summary.metroRidership,
           brtsRidership: customData.summary.brtsRidership,
           amtsRidership: customData.summary.amtsRidership,
+          metroTarget: defaultDataset.metrics.metroTarget,
+          brtsTarget: defaultDataset.metrics.brtsTarget,
+          amtsTarget: defaultDataset.metrics.amtsTarget,
+          metroOnTimePct: 92.0,
+          brtsOnTimePct: 84.5,
+          amtsOnTimePct: 80.2,
         },
-        stations: customData.rows.map((r) => ({
-          name: r.station,
-          mode: r.mode,
-          ridership: r.ridership,
-          capacityPct: Math.min(98, Math.round(50 + (r.ridership % 45))),
-          status: r.incidentType !== 'None' ? r.incidentType : 'Normal',
-          gatesActive: 'Active',
-          transferWaitTime: '2.5 mins',
-        })),
-        exceptions: [
-          ...customData.rows
-            .filter((r) => r.incidentType && r.incidentType !== 'None')
-            .map((r, idx) => ({
-              id: `CSV-EX-${idx + 1}`,
-              severity: r.severity || 'MODERATE',
-              mode: r.mode,
-              location: r.station,
-              title: r.incidentType,
-              evidence: r.notes || `Telemetry flag reported at ${r.station} on ${r.date}`,
-              rootCause: `Corridor event captured in uploaded dataset for ${r.station}`,
-              operationalAction: `Coordinate immediate corridor inspection and frequency adjustments for ${r.mode}`,
-              status: 'Uploaded',
-              timeDetected: '08:30 AM',
-            })),
-          ...evaluateTransitExceptions(
-            {
-              metroRidership: customData.summary.metroRidership,
-              brtsRidership: customData.summary.brtsRidership,
-              amtsRidership: customData.summary.amtsRidership,
-              metroTarget: defaultDataset.metrics.metroTarget,
-              brtsTarget: defaultDataset.metrics.brtsTarget,
-              amtsTarget: defaultDataset.metrics.amtsTarget,
-              metroOnTimePct: 92.0,
-              brtsOnTimePct: 84.5,
-              amtsOnTimePct: 80.2,
-            },
-            defaultDataset.metrics,
-            defaultDataset.weather,
-            []
-          ).map((ex) => ({
-            ...ex,
-            title: ex.observedFact,
-            rootCause: ex.hypothesis,
-            operationalAction: ex.recommendedAction,
-            status: 'Engine Flagged',
-            timeDetected: '08:45 AM',
-          })),
-        ],
-      }
-    : defaultDataset;
+        defaultDataset.metrics,
+        defaultDataset.weather,
+        []
+      ).map((ex) => ({
+        ...ex,
+        title: ex.observedFact,
+        rootCause: ex.hypothesis,
+        operationalAction: ex.recommendedAction,
+        status: 'Engine Flagged',
+        timeDetected: '08:45 AM',
+      })),
+    ];
+
+    return {
+      ...defaultDataset,
+      metrics: {
+        ...defaultDataset.metrics,
+        totalRidership: customData.summary.totalRidership,
+        metroRidership: customData.summary.metroRidership,
+        brtsRidership: customData.summary.brtsRidership,
+        amtsRidership: customData.summary.amtsRidership,
+        activeIncidentsCount: customExceptions.length,
+      },
+      stations: customData.rows.map((r) => ({
+        name: r.station,
+        mode: r.mode,
+        ridership: r.ridership,
+        capacityPct: Math.min(98, Math.round(50 + (r.ridership % 45))),
+        status: r.incidentType !== 'None' ? r.incidentType : 'Normal',
+        gatesActive: 'Active',
+        transferWaitTime: '2.5 mins',
+      })),
+      exceptions: customExceptions,
+    };
+  };
+
+  const activeDataset = getActiveDataset();
 
   const handleApplyCustomData = (parsed) => {
     setCustomData(parsed);

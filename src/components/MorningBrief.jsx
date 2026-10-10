@@ -165,7 +165,7 @@ export default function MorningBrief({ date, weather, metrics, exceptions, recom
               exceptions.map((ex) => (
                 <div key={ex.id} className="sheet-exception-item compact-ex">
                   <div className="sheet-ex-header">
-                    <span className={`sheet-tag tag-${ex.severity.toLowerCase()}`}>{ex.severity}</span>
+                    <span className={`sheet-tag tag-${(ex.severity || 'MODERATE').toLowerCase()}`}>{ex.severity || 'MODERATE'}</span>
                     <span className="sheet-ex-location">
                       <strong>{ex.mode}</strong>: {ex.location}
                     </span>

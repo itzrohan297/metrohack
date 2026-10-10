@@ -90,16 +90,16 @@ export default function ExceptionsSection({ exceptions, weather }) {
           return (
             <div
               key={item.id}
-              className={`card exception-card severity-${item.severity.toLowerCase()} ${isAck ? 'acknowledged' : ''}`}
+              className={`card exception-card severity-${(item.severity || 'MODERATE').toLowerCase()} ${isAck ? 'acknowledged' : ''}`}
             >
               {/* Card Top Banner */}
               <div className="exception-top">
                 <div className="flex-row items-center gap-2">
-                  <span className={`badge-severity badge-${item.severity.toLowerCase()}`}>
-                    {item.severity}
+                  <span className={`badge-severity badge-${(item.severity || 'MODERATE').toLowerCase()}`}>
+                    {item.severity || 'MODERATE'}
                   </span>
-                  <span className={`badge-mode mode-${item.mode.toLowerCase()}`}>
-                    {item.mode}
+                  <span className={`badge-mode mode-${(item.mode || 'Metro').toLowerCase()}`}>
+                    {item.mode || 'Metro'}
                   </span>
                   <span className="exception-id">{item.id}</span>
                 </div>

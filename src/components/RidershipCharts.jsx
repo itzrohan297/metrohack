@@ -20,7 +20,8 @@ export default function RidershipCharts({ hourlyData, metrics }) {
     ...hourlyData.map((d) => Math.max(d.metro, d.brts, d.amts))
   ) * 1.15 || 30000;
 
-  const getX = (index) => padding.left + (index / (hourlyData.length - 1)) * chartWidth;
+  const divisor = hourlyData.length > 1 ? hourlyData.length - 1 : 1;
+  const getX = (index) => padding.left + (index / divisor) * chartWidth;
   const getY = (val) => padding.top + chartHeight - (val / maxVal) * chartHeight;
 
   // Line paths generator
