@@ -1,0 +1,127 @@
+// CSV Parsing and Validation Utility for Transit Operations Data
+
+export function parseTransitCSV(csvText) {
+  if (!csvText || typeof csvText !== 'string' || !csvText.trim()) {
+    return { success: false, error: 'Uploaded file is empty.' };
+  }
+
+  const lines = csvText.trim().split(/\r?\n/).filter(line => line.trim().length > 0);
+  if (lines.length < 2) {
+    return { success: false, error: 'CSV must contain at least a header row and one data row.' };
+  }
+
+  const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+  const requiredCols = ['mode', 'station_or_corridor', 'ridership'];
+  
+  for (const req of requiredCols) {
+    if (!header.includes(req)) {
+      return {
+        success: false,
+        error: `Missing required column: "${req}". Expected columns: date, mode, station_or_corridor, ridership, on_time_pct, incident_type, severity, notes.`,
+      };
+    }
+  }
+
+  const modeIdx = header.indexOf('mode');
+  const stationIdx = header.indexOf('station_or_corridor');
+  const ridershipIdx = header.indexOf('ridership');
+  const onTimeIdx = header.indexOf('on_time_pct');
+  const incidentIdx = header.indexOf('incident_type');
+  const severityIdx = header.indexOf('severity');
+  const notesIdx = header.indexOf('notes');
+  const dateIdx = header.indexOf('date');
+
+  const rows = [];
+  const errors = [];
+  let totalRidership = 0;
+  let metroCount = 0;
+  let brtsCount = 0;
+  let amtsCount = 0;
+
+  for (let i = 1; i < lines.length; i++) {
+    const rawLine = lines[i];
+    // Simple CSV tokenization allowing quoted strings
+    const cells = rawLine.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || rawLine.split(',');
+    const cleanCells = cells.map(c => c.trim().replace(/^"|"$/g, ''));
+
+    if (cleanCells.length < requiredCols.length) {
+      errors.push(`Row ${i + 1}: Insufficient columns.`);
+      continue;
+    }
+
+    const mode = cleanCells[modeIdx] || 'Metro';
+    const station = cleanCells[stationIdx] || `Station ${i}`;
+    const ridershipVal = parseFloat(cleanCells[ridershipIdx]);
+
+    if (isNaN(ridershipVal) || ridershipVal < 0) {
+      errors.push(`Row ${i + 1}: Invalid ridership value "${cleanCells[ridershipIdx]}". Must be a non-negative number.`);
+      continue;
+    }
+
+    const onTimeVal = onTimeIdx !== -1 && !isNaN(parseFloat(cleanCells[onTimeIdx]))
+      ? parseFloat(cleanCells[onTimeIdx])
+      : 90.0;
+
+    const incidentType = incidentIdx !== -1 ? (cleanCells[incidentIdx] || 'None') : 'None';
+    const severity = severityIdx !== -1 ? (cleanCells[severityIdx] || 'LOW') : 'LOW';
+    const notes = notesIdx !== -1 ? (cleanCells[notesIdx] || '') : '';
+    const dateVal = dateIdx !== -1 ? cleanCells[dateIdx] : 'Uploaded';
+
+    totalRidership += ridershipVal;
+    if (mode.toLowerCase().includes('metro')) metroCount += ridershipVal;
+    else if (mode.toLowerCase().includes('brts')) brtsCount += ridershipVal;
+    else amtsCount += ridershipVal;
+
+    rows.push({
+      id: `CSV-${i}`,
+      date: dateVal,
+      mode,
+      station,
+      ridership: ridershipVal,
+      onTimePct: onTimeVal,
+      incidentType,
+      severity: severity.toUpperCase(),
+      notes,
+    });
+  }
+
+  if (rows.length === 0) {
+    return {
+      success: false,
+      error: errors.length > 0 ? errors.join('; ') : 'No valid data rows found in CSV.',
+    };
+  }
+
+  return {
+    success: true,
+    rows,
+    summary: {
+      totalRidership,
+      metroRidership: metroCount,
+      brtsRidership: brtsCount,
+      amtsRidership: amtsCount,
+      rowCount: rows.length,
+      errorsCount: errors.length,
+      errors,
+    },
+  };
+}
+
+export function downloadSampleCsvTemplate() {
+  const content = `date,mode,station_or_corridor,ridership,on_time_pct,incident_type,severity,notes
+2026-10-10,Metro,Kalupur Interchange,48920,98.4,AFC Gate Outage,CRITICAL,Gates 3-5 down optical transceiver fault
+2026-10-10,BRTS,Ranip - Akhbarnagar,16125,84.1,Waterlogging Diversion,CRITICAL,Underpass submerged 1.4ft bus rerouting
+2026-10-10,AMTS,Vastral Feeder 401,12300,79.6,Feeder Bunching,MODERATE,Missing 10min connection window
+2026-10-10,Metro,Old High Court,42100,99.2,Transfer Volume Spike,ADVISORY,Surge from wet surface bus avoidance
+2026-10-10,BRTS,Geeta Mandir,34800,87.0,Congestion,MODERATE,Surface traffic backing into terminal
+2026-10-10,AMTS,Lal Darwaja,28500,82.4,None,LOW,Nominal operating loop`;
+
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', 'metrohack_transit_template.csv');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
