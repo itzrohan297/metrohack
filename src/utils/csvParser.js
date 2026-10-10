@@ -124,8 +124,7 @@ export function parseTransitCSV(csvText) {
   };
 }
 
-export function downloadSampleCsvTemplate() {
-  const content = `date,mode,station_or_corridor,ridership,on_time_pct,incident_type,severity,notes
+export const SAMPLE_CSV_TEMPLATE = `date,mode,station_or_corridor,ridership,on_time_pct,incident_type,severity,notes
 2026-10-10,Metro,Kalupur Interchange,48920,98.4,AFC Gate Outage,CRITICAL,Gates 3-5 down optical transceiver fault
 2026-10-10,BRTS,Ranip - Akhbarnagar,16125,84.1,Waterlogging Diversion,CRITICAL,Underpass submerged 1.4ft bus rerouting
 2026-10-10,AMTS,Vastral Feeder 401,12300,79.6,Feeder Bunching,MODERATE,Missing 10min connection window
@@ -133,11 +132,30 @@ export function downloadSampleCsvTemplate() {
 2026-10-10,BRTS,Geeta Mandir,34800,87.0,Congestion,MODERATE,Surface traffic backing into terminal
 2026-10-10,AMTS,Lal Darwaja,28500,82.4,None,LOW,Nominal operating loop`;
 
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+export function downloadSampleCsvTemplate() {
+  const blob = new Blob([SAMPLE_CSV_TEMPLATE], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);
   link.setAttribute('download', 'metrohack_transit_template.csv');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export const BENCHMARK_CSV_CONTENT = `date,mode,station_or_corridor,ridership,on_time_pct,incident_type,severity,notes
+2026-05-15,Metro,North-South Line (APMC-Motera),78500,99.1,None,LOW,GMRC official daily aggregate split
+2026-05-15,Metro,East-West Line (Thaltej-Vastral),74500,98.9,None,LOW,GMRC official daily aggregate split
+2026-05-15,BRTS,RTO - Maninagar Corridor,82500,94.2,None,LOW,AJL Janmarg published daily average
+2026-05-15,BRTS,Iskcon - Naroda Corridor,82500,93.8,None,LOW,AJL Janmarg published daily average
+2026-05-15,AMTS,City Core & Feeder Network,400000,89.5,None,LOW,AMTS published daily ridership benchmark`;
+
+export function downloadBenchmarkCsvTemplate() {
+  const blob = new Blob([BENCHMARK_CSV_CONTENT], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', 'ahmedabad_published_benchmarks.csv');
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

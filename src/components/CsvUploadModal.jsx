@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { parseTransitCSV, downloadSampleCsvTemplate } from '../utils/csvParser';
+import { parseTransitCSV, downloadSampleCsvTemplate, downloadBenchmarkCsvTemplate, BENCHMARK_CSV_CONTENT } from '../utils/csvParser';
 import { IconUpload, IconDownload, IconX, IconCheckCircle, IconAlertTriangle } from './Icons';
 
 export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
@@ -10,6 +10,15 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
   const fileInputRef = useRef(null);
 
   if (!isOpen) return null;
+
+  const handleLoadOfficialBenchmarks = () => {
+    setFileName('ahmedabad_published_benchmarks.csv (Official GMRC / Janmarg / AMTS)');
+    setErrorMsg('');
+    const result = parseTransitCSV(BENCHMARK_CSV_CONTENT);
+    if (result.success) {
+      setParsedResult(result);
+    }
+  };
 
   const handleFileProcess = (file) => {
     if (!file) return;
@@ -87,19 +96,41 @@ export default function CsvUploadModal({ isOpen, onClose, onApplyCustomData }) {
 
         {/* Modal Body */}
         <div className="modal-body">
-          {/* Instructions & Template Link */}
+          {/* Instructions & Template Links */}
           <div className="csv-instruction-box">
             <p className="text-xs text-slate-600">
               Expected CSV columns: <code>date, mode, station_or_corridor, ridership, on_time_pct, incident_type, severity, notes</code>
             </p>
-            <button
-              type="button"
-              className="btn btn-outline btn-xs flex-row items-center gap-1 mt-2"
-              onClick={downloadSampleCsvTemplate}
-            >
-              <IconDownload className="w-3.5 h-3.5" />
-              <span>Download Ready-to-Use Sample CSV</span>
-            </button>
+            <div className="flex-row items-center gap-2 mt-2 flex-wrap">
+              <button
+                type="button"
+                className="btn btn-primary btn-xs flex-row items-center gap-1"
+                onClick={handleLoadOfficialBenchmarks}
+                title="Populate authentic Ahmedabad transit benchmarks published by GMRC, AJL, and AMTS"
+              >
+                <span>⚡ Load Official Benchmarks (1-Click)</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-outline btn-xs flex-row items-center gap-1"
+                onClick={downloadBenchmarkCsvTemplate}
+                title="Download official published benchmarks CSV"
+              >
+                <IconDownload className="w-3 h-3" />
+                <span>Benchmarks CSV</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-outline btn-xs flex-row items-center gap-1"
+                onClick={downloadSampleCsvTemplate}
+                title="Download incident demo template CSV"
+              >
+                <IconDownload className="w-3 h-3" />
+                <span>Sample Incidents CSV</span>
+              </button>
+            </div>
           </div>
 
           {/* Drag & Drop Target */}
