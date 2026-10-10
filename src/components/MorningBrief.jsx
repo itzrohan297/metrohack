@@ -1,9 +1,23 @@
-import React from 'react';
-import { IconPrinter } from './Icons';
+import React, { useState } from 'react';
+import { IconPrinter, IconDownload, IconCheckCircle } from './Icons';
+import { downloadMorningBriefPDF } from '../utils/pdfGenerator';
 
 export default function MorningBrief({ date, weather, metrics, exceptions, recommendations }) {
+  const [downloadStatus, setDownloadStatus] = useState('');
+
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDirectDownloadPdf = () => {
+    const res = downloadMorningBriefPDF({ date, weather, metrics, exceptions, recommendations });
+    if (res.success) {
+      setDownloadStatus('Downloaded PDF!');
+      setTimeout(() => setDownloadStatus(''), 3500);
+    } else {
+      setDownloadStatus('Download Failed');
+      setTimeout(() => setDownloadStatus(''), 3500);
+    }
   };
 
   const totalPax = metrics?.totalRidership || 0;
@@ -18,20 +32,31 @@ export default function MorningBrief({ date, weather, metrics, exceptions, recom
       {/* Screen Toolbar (Hidden on Print) */}
       <div className="brief-actions-bar no-print">
         <div className="flex-row items-center gap-2">
-          <span className="badge-brief-tag">PS-13 OFFICIAL DELIVERABLE</span>
+          <span className="badge-brief-tag">OPERATIONAL EXECUTIVE BRIEF</span>
           <span className="text-xs text-slate-500">
             One-Page Management Brief &bull; Ahmedabad Multimodal Transit (Metro, BRTS, AMTS)
           </span>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm flex-row items-center gap-1.5"
-          onClick={handlePrint}
-          title="Print to physical printer or save as single-page PDF"
-        >
-          <IconPrinter className="w-4 h-4" />
-          <span>Save as PDF / Print One-Page Brief</span>
-        </button>
+        <div className="flex-row items-center gap-2">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm flex-row items-center gap-1.5"
+            onClick={handleDirectDownloadPdf}
+            title="Download verified single-page PDF directly to your device (bypasses Windows print spooler)"
+          >
+            {downloadStatus ? <IconCheckCircle className="w-4 h-4 text-emerald-300" /> : <IconDownload className="w-4 h-4" />}
+            <span>{downloadStatus || 'Direct Download PDF (.pdf)'}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm flex-row items-center gap-1.5"
+            onClick={handlePrint}
+            title="Open browser print dialog for printing or system PDF export"
+          >
+            <IconPrinter className="w-4 h-4" />
+            <span>Browser Print Dialog</span>
+          </button>
+        </div>
       </div>
 
       {/* The Printable One-Page Brief Sheet */}
@@ -41,7 +66,7 @@ export default function MorningBrief({ date, weather, metrics, exceptions, recom
           <div className="sheet-header-top">
             <div className="sheet-branding">
               <span className="sheet-kicker">AHMEDABAD MULTIMODAL TRANSIT OPERATIONS COMMAND</span>
-              <h1 className="sheet-main-title">PS-13: The Two-Minute Morning Brief</h1>
+              <h1 className="sheet-main-title">The Two-Minute Morning Brief</h1>
               <p className="sheet-sub-title">
                 Integrated Operations: GMRC Metro (Phase 1) &bull; Janmarg BRTS &bull; AMTS Feeder Network
               </p>
@@ -216,7 +241,7 @@ export default function MorningBrief({ date, weather, metrics, exceptions, recom
         <section className="sheet-section sheet-limitations-box">
           <h3 className="limitations-title">⚠️ Limitations & Data-Quality Notes</h3>
           <p className="limitations-text">
-            1. <strong>Synthetic Demonstration Data:</strong> Values are generated for MetroHack PS-13 evaluation; do not represent real-time municipal telemetry. &bull; 
+            1. <strong>Synthetic Demonstration Data:</strong> Values are generated for transit operations demonstration; do not represent real-time municipal telemetry. &bull; 
             2. <strong>Hypothesis Caution:</strong> Causal explanations are probabilistic hypotheses derived from correlated gate status and weather telemetry, not verified physical audits. &bull; 
             3. <strong>Feeder GPS Latency:</strong> 2 AMTS routes operating with ~8-minute telemetry polling latency.
           </p>

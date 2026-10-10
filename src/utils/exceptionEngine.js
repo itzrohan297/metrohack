@@ -1,4 +1,4 @@
-// Deterministic Rules-Based Exception & Hypothesis Detection Engine for PS-13
+// Deterministic Rules-Based Exception & Hypothesis Detection Engine
 // Compares input daily transit data against baseline/previous-day metrics
 // Detects drops, spikes, outages, missing data, and correlates with environmental facts
 // Explicitly labels causes as HYPOTHESES supported by empirical evidence.

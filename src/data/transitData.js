@@ -1,5 +1,5 @@
 // Realistic Sample Transit Dataset for Ahmedabad Multimodal Transit (Metro GMRC, BRTS Janmarg, AMTS)
-// Explicitly labelled as simulated sample data for hackathon PS-13 operations briefing.
+// Explicitly labelled as simulated sample data for operations briefing demonstration.
 
 export const SAMPLE_DATES = [
   { id: '2026-10-10', label: 'Today (Saturday, Oct 10 - Rain & Festival Load)' },

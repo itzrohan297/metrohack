@@ -21,14 +21,14 @@ export default function Header({
       <div className="demo-banner">
         <span className="demo-pill">DEMO / PROTOTYPE</span>
         <span>
-          <strong>SIMULATED DATA ONLY:</strong> This operations platform uses realistic synthetic transit models for Ahmedabad (GMRC Metro, Janmarg BRTS & AMTS) for PS-13 evaluation. Not real-time GMRC telemetry.
+          <strong>SIMULATED DATA ONLY:</strong> This operations platform uses realistic synthetic transit models for Ahmedabad (GMRC Metro, Janmarg BRTS & AMTS) demonstration. Not real-time GMRC telemetry.
         </span>
       </div>
 
       {/* Main Header Content */}
       <div className="header-main">
         <div className="header-branding">
-          <div className="brand-badge">PS-13</div>
+          <div className="brand-badge">UMOC</div>
           <div>
             <h1 className="header-title">The Two-Minute Morning Brief</h1>
             <p className="header-subtitle">
@@ -99,7 +99,7 @@ export default function Header({
             className={`nav-tab ${activeView === 'brief' ? 'active' : ''}`}
             onClick={() => onViewChange('brief')}
           >
-            📋 Morning Brief (PS-13 Core)
+            📋 Morning Brief
           </button>
           <button
             type="button"

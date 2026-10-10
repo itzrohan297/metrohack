@@ -5,7 +5,7 @@ export default function PilotProposal() {
     <div className="card pilot-proposal-container space-y-6">
       {/* Proposal Header Banner */}
       <div className="proposal-badge-row">
-        <span className="badge-proposal">PS-13 PROPOSAL</span>
+        <span className="badge-proposal">OPERATIONS PROPOSAL</span>
         <span className="text-xs text-slate-500">
           Feasible Pilot Implementation & Public-Private Partnership (PPP) Business Model
         </span>
@@ -13,7 +13,7 @@ export default function PilotProposal() {
 
       <div className="proposal-header">
         <h2 className="text-xl font-bold text-slate-900">
-          Scaling PS-13: From Hackathon Prototype to Ahmedabad Operations Center
+          Multimodal Transit Operations: Scaling to Ahmedabad Command Center
         </h2>
         <p className="text-sm text-slate-600 mt-1">
           A low-risk, phased blueprint for deploying automated multimodal morning operational briefings across GMRC, Janmarg BRTS, and AMTS.
@@ -87,7 +87,7 @@ export default function PilotProposal() {
                 </tr>
                 <tr>
                   <td><strong>Private Tech Operator</strong></td>
-                  <td>Technology Partner: Host & maintain PS-13 operations platform, deterministic anomaly engine, and PDF generator.</td>
+                  <td>Technology Partner: Host & maintain unified operations platform, deterministic anomaly engine, and PDF generator.</td>
                   <td>Sub-second data reconciliation, 99.9% uptime SLA, morning brief generation.</td>
                 </tr>
               </tbody>
@@ -107,7 +107,7 @@ export default function PilotProposal() {
       </div>
 
       <div className="text-xs text-slate-400 italic text-center">
-        * Note: This document outlines an architectural proposal and business model feasibility assessment submitted for MetroHack PS-13 evaluation.
+        * Note: This document outlines an architectural proposal and business model feasibility assessment for unified transit operations.
       </div>
     </div>
   );

@@ -30,25 +30,32 @@ export function parseTransitCSV(csvText) {
   }
 
   const header = parseCSVLine(lines[0]).map(h => h.toLowerCase());
-  const requiredCols = ['mode', 'station_or_corridor', 'ridership'];
   
-  for (const req of requiredCols) {
-    if (!header.includes(req)) {
-      return {
-        success: false,
-        error: `Missing required column: "${req}". Expected columns: date, mode, station_or_corridor, ridership, on_time_pct, incident_type, severity, notes.`,
-      };
-    }
-  }
-
+  // Find column indices with alias support
   const modeIdx = header.indexOf('mode');
-  const stationIdx = header.indexOf('station_or_corridor');
-  const ridershipIdx = header.indexOf('ridership');
-  const onTimeIdx = header.indexOf('on_time_pct');
+  const stationIdx = header.indexOf('station_or_corridor') !== -1 
+    ? header.indexOf('station_or_corridor') 
+    : header.indexOf('station');
+  const ridershipIdx = header.indexOf('ridership') !== -1 
+    ? header.indexOf('ridership') 
+    : header.indexOf('passengers');
+  const onTimeIdx = header.indexOf('on_time_pct') !== -1
+    ? header.indexOf('on_time_pct')
+    : header.indexOf('ridership_delta_pct');
   const incidentIdx = header.indexOf('incident_type');
   const severityIdx = header.indexOf('severity');
   const notesIdx = header.indexOf('notes');
   const dateIdx = header.indexOf('date');
+
+  if (modeIdx === -1) {
+    return { success: false, error: 'Missing required column: "mode". Expected columns: date, mode, station_or_corridor (or station), ridership (or passengers), on_time_pct, incident_type, severity, notes.' };
+  }
+  if (stationIdx === -1) {
+    return { success: false, error: 'Missing required column: "station_or_corridor" (or "station").' };
+  }
+  if (ridershipIdx === -1) {
+    return { success: false, error: 'Missing required column: "ridership" (or "passengers").' };
+  }
 
   const rows = [];
   const errors = [];
@@ -61,7 +68,8 @@ export function parseTransitCSV(csvText) {
     const rawLine = lines[i];
     const cleanCells = parseCSVLine(rawLine);
 
-    if (cleanCells.length < requiredCols.length) {
+    const minRequiredCols = Math.max(modeIdx, stationIdx, ridershipIdx) + 1;
+    if (cleanCells.length < minRequiredCols) {
       errors.push(`Row ${i + 1}: Insufficient columns.`);
       continue;
     }

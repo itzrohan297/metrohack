@@ -1,5 +1,5 @@
 /* =========================================================================
-   MetroHack PS-13 Transit Operations Dashboard Stylesheet
+   Ahmedabad Multimodal Transit Operations Dashboard Stylesheet
    Designed for high density, readability, restrained colors, and printing
    ========================================================================= */
 
@@ -907,7 +907,7 @@
 .pill-success { background-color: #dcfce7; color: #166534; }
 
 /* =========================================================================
-   PS-13 THE TWO-MINUTE MORNING BRIEF (Screen + Print Sheet)
+   THE TWO-MINUTE MORNING BRIEF (Screen + Print Sheet)
    ========================================================================= */
 .brief-container {
   display: flex;

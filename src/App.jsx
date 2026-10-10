@@ -131,7 +131,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="main-content">
-        {/* VIEW 1: PS-13 Morning Brief (Core Executive Deliverable) */}
+        {/* VIEW 1: Morning Brief (Core Executive Deliverable) */}
         {activeView === 'brief' && (
           <MorningBrief
             date={activeDataset.date}
@@ -195,7 +195,7 @@ export default function App() {
       <footer className="app-footer no-print">
         <div className="footer-content">
           <div>
-            <strong>MetroHack Hackathon — Problem Statement PS-13</strong>
+            <strong>Ahmedabad Multimodal Transit Operations Command</strong>
             <p className="text-xs text-slate-500">
               The Two-Minute Morning Brief for Metro, BRTS and AMTS operations &bull; Offline-first &bull; Lightweight
             </p>
